@@ -12,6 +12,8 @@
 
 #include "GLSL.h"
 
+#include "SimpleCamera_Impl.h"
+
 int CheckGLErrors(const char *s)
 {
   int errCount = 0;
@@ -61,7 +63,7 @@ int main(void)
 
   glEnable(GL_DEPTH_TEST);
   glDepthFunc(GL_LESS);
-  glClearColor(0.0, 0.7, 1.0, 1.0);
+  glClearColor(0.08, 0.08, 0.1, 1.0);
 
   int fb_width, fb_height;
   glfwGetFramebufferSize(window, &fb_width, &fb_height);
@@ -70,10 +72,6 @@ int main(void)
   // Need to set a projection matrix that fits the aspect ratio set
   // by the window frame.
   //
-  // The ortho parameters, in order: left, right, bottom, top, zNear, zFar
-  float halfWidth = 15.0 / 2.0;
-  float halfHeight = halfWidth / aspectRatio;
-  glm::mat4 projectionMatrix = glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -10.0f, 10.0f);
 
   GLint major_version;
   glGetIntegerv(GL_MAJOR_VERSION, &major_version);
@@ -93,9 +91,12 @@ int main(void)
 
   // this is the actual triangle data that will be copied to
   // the GPU memory
-  std::vector<float> host_VertexBuffer{ -0.5f, -0.5f, 0.0f,// V0
-    0.5f, -0.5f, 0.0f,// V1
-    0.0f, 0.5f, 0.0f };// V2
+  std::vector<float> host_VertexBuffer{ -3.0f, -3.0f, 0.0f,// V0
+                                        1.0, 0.08, 0.18,
+                                        3.0f, -3.0f, 0.0f,// V1
+                                        0.0, 0.95, 0.87,
+                                        0.0f, 3.0f, 0.0f, // V2
+                                        0.58, 0.0, 1.0};
 
   int numBytes = host_VertexBuffer.size() * sizeof(float);
 
@@ -108,8 +109,6 @@ int main(void)
   // once copied, we no longer need the data on the host
   host_VertexBuffer.clear();
 
-
-
   // VAO for the VBO
   // create a vertex array object that will map the attributes in
   // our vertex buffer to different location attributes for our
@@ -121,21 +120,26 @@ int main(void)
   // VAO details here - we only have 1 attribute or location
   // (Position of the vertex)
 
-  glEnableVertexAttribArray(0);
+  glEnableVertexAttribArray(0);  // enable attrib 0 - Vertex Position
+  glEnableVertexAttribArray(1);  // enable attrib 1 - Vertex color
+
   glBindBuffer(GL_ARRAY_BUFFER, m_triangleVBO[0]);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(GLfloat), 0);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), 0);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (const GLvoid *)12);  // Color
   glBindVertexArray(0);
-
-
 
   // Create a shader using my GLSLObject class
   sivelab::GLSLObject shader;
-  shader.addShader( "vertexShader_passthrough.glsl", sivelab::GLSLObject::VERTEX_SHADER );
-  shader.addShader( "fragmentShader_passthrough.glsl", sivelab::GLSLObject::FRAGMENT_SHADER );
+  shader.addShader( "vertexShader_withMatrices.glsl", sivelab::GLSLObject::VERTEX_SHADER );
+  shader.addShader( "fragmentShader_barycentric.glsl", sivelab::GLSLObject::FRAGMENT_SHADER );
   shader.createProgram();
 
+  GLuint projMatrixID, viewMatrixID;
+  projMatrixID = shader.createUniform( "projMatrix" );
+  viewMatrixID = shader.createUniform( "viewMatrix" );
 
-
+  SimpleCamera_Impl cam;
+  
   double timeDiff = 0.0, startFrameTime = 0.0, endFrameTime = 0.0;
 
   /* Loop until the user closes the window */
@@ -149,20 +153,49 @@ int main(void)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     /* Render your objects here */
-
-    /* Render your objects here */
     shader.activate();
+
+#if 0
+    std::cout << "cam.getProjectionMatrix: \n"
+              << '\t' << cam.getProjectionMatrix()[0][0] << ' ' << cam.getProjectionMatrix()[0][1] << ' ' << cam.getProjectionMatrix()[0][2] << ' ' << cam.getProjectionMatrix()[0][3] << '\n'
+              << '\t' << cam.getProjectionMatrix()[1][0] << ' ' << cam.getProjectionMatrix()[1][1] << ' ' << cam.getProjectionMatrix()[1][2] << ' ' << cam.getProjectionMatrix()[1][3] << '\n'
+              << '\t' << cam.getProjectionMatrix()[2][0] << ' ' << cam.getProjectionMatrix()[2][1] << ' ' << cam.getProjectionMatrix()[2][2] << ' ' << cam.getProjectionMatrix()[2][3] << '\n'
+              << '\t' << cam.getProjectionMatrix()[3][0] << ' ' << cam.getProjectionMatrix()[3][1] << ' ' << cam.getProjectionMatrix()[3][2] << ' ' << cam.getProjectionMatrix()[3][3] << std::endl;
+
+    std::cout << "cam.getViewMatrix: \n"
+              << '\t' << cam.getViewMatrix()[0][0] << ' ' << cam.getViewMatrix()[0][1] << ' ' << cam.getViewMatrix()[0][2] << ' ' << cam.getViewMatrix()[0][3] << '\n'
+              << '\t' << cam.getViewMatrix()[1][0] << ' ' << cam.getViewMatrix()[1][1] << ' ' << cam.getViewMatrix()[1][2] << ' ' << cam.getViewMatrix()[1][3] << '\n'
+              << '\t' << cam.getViewMatrix()[2][0] << ' ' << cam.getViewMatrix()[2][1] << ' ' << cam.getViewMatrix()[2][2] << ' ' << cam.getViewMatrix()[2][3] << '\n'
+              << '\t' << cam.getViewMatrix()[3][0] << ' ' << cam.getViewMatrix()[3][1] << ' ' << cam.getViewMatrix()[3][2] << ' ' << cam.getViewMatrix()[3][3] << std::endl;
+#endif
+ 
+    // pass in the new camera matrix and the projection matrix
+    glUniformMatrix4fv(projMatrixID, 1, GL_FALSE, glm::value_ptr(cam.getProjectionMatrix()));
+    glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, glm::value_ptr(cam.getViewMatrix()));
+    
     glBindVertexArray(m_VAO);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindVertexArray(0);
     shader.deactivate();
-
 
     // Swap the front and back buffers
     glfwSwapBuffers(window);
 
     /* Poll for and process events */
     glfwPollEvents();
+
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+        cam.moveForward();
+    }
+    else if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+        cam.strafeLeft();
+    }
+    else if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+        cam.moveBackward();
+    }
+    else if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+        cam.strafeRight();
+    }
 
     if (glfwGetKey(window, GLFW_KEY_T) == GLFW_PRESS) {
       std::cout << "fps: " << 1.0 / timeDiff << std::endl;
