@@ -134,13 +134,22 @@ int main(void)
   shader.addShader( "fragmentShader_barycentric.glsl", sivelab::GLSLObject::FRAGMENT_SHADER );
   shader.createProgram();
 
-  GLuint projMatrixID, viewMatrixID;
+  GLuint projMatrixID, viewMatrixID, modelMatrixID;
   projMatrixID = shader.createUniform( "projMatrix" );
   viewMatrixID = shader.createUniform( "viewMatrix" );
+  modelMatrixID = shader.createUniform( "modelMatrix" );
+
+  glm::mat4 modelTransform = glm::mat4(1.0);
+  // modelTransform = glm::translate(modelTransform, glm::vec3(0.0f, 1.0f, 0.0f));
+  float rot = 0;
+  modelTransform = glm::rotate(modelTransform, rot, glm::vec3(0, 1, 0));
+
 
   SimpleCamera_Impl cam;
   
   double timeDiff = 0.0, startFrameTime = 0.0, endFrameTime = 0.0;
+
+  float rotAngle = 0.0f;
 
   /* Loop until the user closes the window */
   while (!glfwWindowShouldClose(window)) {
@@ -151,9 +160,6 @@ int main(void)
     // Clear the window's buffer (or clear the screen to our
     // background color)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    /* Render your objects here */
-    shader.activate();
 
 #if 0
     std::cout << "cam.getProjectionMatrix: \n"
@@ -169,9 +175,18 @@ int main(void)
               << '\t' << cam.getViewMatrix()[3][0] << ' ' << cam.getViewMatrix()[3][1] << ' ' << cam.getViewMatrix()[3][2] << ' ' << cam.getViewMatrix()[3][3] << std::endl;
 #endif
  
-    // pass in the new camera matrix and the projection matrix
+    /* Render your objects here */
+    shader.activate();
+
+    modelTransform = glm::mat4(1.0);
+    modelTransform = glm::rotate(modelTransform, rotAngle, glm::vec3(0, 1, 0));
+    rotAngle += 0.05;
+    if (rotAngle > 2.0*3.14159) rotAngle = 0.0f;
+
+    // pass in the new camera matrix and the projection matrix    
     glUniformMatrix4fv(projMatrixID, 1, GL_FALSE, glm::value_ptr(cam.getProjectionMatrix()));
     glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, glm::value_ptr(cam.getViewMatrix()));
+    glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, glm::value_ptr(modelTransform));    
     
     glBindVertexArray(m_VAO);
     glDrawArrays(GL_TRIANGLES, 0, 3);

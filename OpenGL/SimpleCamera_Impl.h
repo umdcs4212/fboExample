@@ -33,7 +33,8 @@ public:
         float near = 5.0f;
         float far = -5.0f;
         
-        return glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, near, far);
+        // return glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, near, far);
+        return glm::perspective(3.14159f/4.0f, 1.0f, 0.1f, 100.0f);
     }
     
     glm::mat4 getViewMatrix() {
