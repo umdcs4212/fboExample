@@ -176,11 +176,6 @@ int main(void)
   GLuint specularComponentID = blinnPhong_shader.createUniform( "ks" );
   GLuint phongExpID = blinnPhong_shader.createUniform( "phongExp" );  
 
-  sivelab::GLSLObject lambertian_shader;
-  lambertian_shader.addShader( "vertexShader_PrepForPerFragment.glsl", sivelab::GLSLObject::VERTEX_SHADER );
-  lambertian_shader.addShader( "fragmentShader_Lambertian.glsl", sivelab::GLSLObject::FRAGMENT_SHADER );
-  lambertian_shader.createProgram();
-
   glm::mat4 modelTransform = glm::mat4(1.0);
   // modelTransform = glm::translate(modelTransform, glm::vec3(0.0f, 1.0f, 0.0f));
 //  float rot = 0;
@@ -208,10 +203,7 @@ int main(void)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     /* Render your objects here */
-    if (toggleShader) 
-        blinnPhong_shader.activate();
-    else
-        lambertian_shader.activate();
+    blinnPhong_shader.activate();
 
     modelTransform = glm::mat4(1.0);
 //    modelTransform = glm::rotate(modelTransform, rotAngle, glm::vec3(0, 1, 0));
@@ -251,19 +243,11 @@ int main(void)
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindVertexArray(0);
 
-    if (toggleShader) 
-        blinnPhong_shader.deactivate();
-    else 
-        lambertian_shader.deactivate();
-    
-
+    blinnPhong_shader.deactivate();
 
 
     /* Render your objects here */
-    if (toggleShader) 
-        blinnPhong_shader.activate();
-    else
-        lambertian_shader.activate();
+    blinnPhong_shader.activate();
 
     modelTransform = glm::mat4(1.0);
 //    modelTransform = glm::rotate(modelTransform, rotAngle, glm::vec3(0, 1, 0));
@@ -301,11 +285,7 @@ int main(void)
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindVertexArray(0);
 
-    if (toggleShader) 
-        blinnPhong_shader.deactivate();
-    else 
-        lambertian_shader.deactivate();
-
+    blinnPhong_shader.deactivate();
 
 
     // Swap the front and back buffers
