@@ -262,7 +262,6 @@ int main(void)
     
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texID);
-
     glUniform1i(texUnitID, 0);
 
     glBindVertexArray(m_VAO);
