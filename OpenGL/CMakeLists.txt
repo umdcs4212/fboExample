@@ -122,26 +122,26 @@ target_link_libraries (fboExample PRIVATE ZLIB::ZLIB)
 
 
 # Dynamic Environment Map example (modern OpenGL)
-add_executable (dynenvmapModern
-  dynenvmapModern.cpp
-  GLSL.cpp GLSL.h
-  SimpleCamera_Impl.h SimpleCamera_Impl.cpp
-)
+#add_executable (dynenvmapModern
+#  dynenvmapModern.cpp
+#  GLSL.cpp GLSL.h
+#  SimpleCamera_Impl.h SimpleCamera_Impl.cpp
+#)
 
-target_link_libraries (dynenvmapModern PRIVATE GLEW::GLEW)
-target_link_libraries (dynenvmapModern PRIVATE glfw)
+#target_link_libraries (dynenvmapModern PRIVATE GLEW::GLEW)
+#target_link_libraries (dynenvmapModern PRIVATE glfw)
 # target_link_libraries (dynenvmapModern PRIVATE glm)
 
-if(APPLE)
-    target_link_libraries(dynenvmapModern PRIVATE
-        "-framework OpenGL"
-        "-framework Cocoa"
-        "-framework IOKit"
-        "-framework CoreVideo"
-    )
-else()
-    target_link_libraries(dynenvmapModern PRIVATE OpenGL::GL)
-endif()
+#if(APPLE)
+#    target_link_libraries(dynenvmapModern PRIVATE
+#        "-framework OpenGL"
+#        "-framework Cocoa"
+#        "-framework IOKit"
+#        "-framework CoreVideo"
+#    )
+#else()
+#    target_link_libraries(dynenvmapModern PRIVATE OpenGL::GL)
+#endif()
 
-target_link_libraries (dynenvmapModern PRIVATE PNG::PNG)
-target_link_libraries (dynenvmapModern PRIVATE ZLIB::ZLIB)
+#target_link_libraries (dynenvmapModern PRIVATE PNG::PNG)
+#target_link_libraries (dynenvmapModern PRIVATE ZLIB::ZLIB)
